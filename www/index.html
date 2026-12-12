@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ထိုင်း - မြန်မာ ဘာသာစကားနှင့် ဝေါဟာရဘဏ်</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Noto+Sans+Thai:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+      background-color: #e2e8f0;
+      margin: 0;
+    }
+    .thai-font {
+      font-family: 'Noto Sans Thai', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulse-speak {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .speaking-active {
+      animation: pulse-speak 0.8s infinite ease-in-out;
+      background-color: #1d4ed8 !important;
+      color: #ffffff !important;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-slate-200 text-slate-800">
+
+  <!-- Mobile App Shell -->
+  <div class="w-full max-w-md bg-slate-50 min-h-screen sm:my-3 sm:min-h-[780px] sm:max-h-[860px] sm:rounded-[2rem] sm:shadow-2xl sm:border sm:border-slate-300 flex flex-col relative overflow-hidden">
+
+    <!-- Sticky Top Header -->
+    <header class="bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-800 text-white px-4 pt-4 pb-3.5 shadow-md z-20 shrink-0">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">ထိုင်း - မြန်မာ စကားလမ်းညွှန်</h1>
+          <p class="text-[11px] text-blue-200 mt-0.5">စကားပြော • ဝေါဟာရဘဏ် • ဗျည်း/သရ • ဘာသာပြန်</p>
+        </div>
+        <div class="bg-white/15 backdrop-blur-md px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1 border border-white/10">
+          <span>🇹🇭</span>
+          <span class="text-blue-200">⇄</span>
+          <span>🇲🇲</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast Banner -->
+    <div id="toast-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900/95 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg border border-slate-700 max-w-[90%] text-center">
+      <span id="toast-text"></span>
+    </div>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 overflow-y-auto pb-24 px-4 pt-4 space-y-3.5">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: စကားပြော (PHRASES & MEDICAL/DISEASES)             -->
+      <!-- ========================================================= -->
+      <section id="view-phrases" class="space-y-3 fade-in">
+        <div class="relative">
+          <input type="text" id="phrase-search" oninput="renderPhrases()" placeholder="စကားလုံး/ရောဂါ ရှာဖွေရန် (ဥပမာ - သွေးတိုး၊ အစာအိမ်၊ ပတ်စ်ပို့)..."
+            class="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="category-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <div class="flex items-center justify-between px-1">
+          <span id="phrase-section-title" class="text-xs font-bold text-slate-600">စကားပြောများ</span>
+          <span id="phrase-count" class="text-[11px] font-bold bg-blue-100 text-blue-700 px-2.5 py-0.5 rounded-full">0 ခု</span>
+        </div>
+
+        <div id="phrases-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: ဝေါဟာရဘဏ် (VOCABULARY BANK - VERBS, ADJ, NOUNS)    -->
+      <!-- ========================================================= -->
+      <section id="view-vocab" class="hidden space-y-3 fade-in">
+        <div class="bg-gradient-to-r from-indigo-600 to-blue-700 rounded-2xl p-3.5 text-white shadow-sm flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold">📚 ဝေါဟာရဘဏ် (Vocabulary Bank)</h2>
+            <p class="text-[11px] text-blue-100 mt-0.5">ကြိယာ၊ နာမဝိသေသန၊ နာမ်နှင့် အချိန်/ကိန်းဂဏန်းများ</p>
+          </div>
+          <div class="text-right bg-white/15 px-3 py-1.5 rounded-xl border border-white/15">
+            <div id="vocab-total-badge" class="text-sm font-bold leading-none">0</div>
+            <div class="text-[10px] text-blue-100 mt-0.5">စုစုပေါင်း</div>
+          </div>
+        </div>
+
+        <!-- Vocab Search -->
+        <div class="relative">
+          <input type="text" id="vocab-search" oninput="renderVocabBank()" placeholder="ဝေါဟာရ ရှာဖွေရန် (မြန်မာ သို့မဟုတ် ထိုင်းလို ရိုက်ရှာပါ)..."
+            class="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+
+        <!-- Vocab Group Pills -->
+        <div id="vocab-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <div class="flex items-center justify-between px-1">
+          <span id="vocab-group-title" class="text-xs font-bold text-slate-600">ဝေါဟာရစာရင်း</span>
+          <span id="vocab-filtered-count" class="text-[11px] font-bold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">0 လုံး</span>
+        </div>
+
+        <div id="vocab-list" class="space-y-2"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: ဗျည်း/သရ (THAI ALPHABET - 44 CONSONANTS & VOWELS)  -->
+      <!-- ========================================================= -->
+      <section id="view-alphabet" class="hidden space-y-3 fade-in">
+        <div class="grid grid-cols-2 gap-2 bg-slate-200/80 p-1 rounded-xl">
+          <button id="subtab-consonants" onclick="switchAlphaTab('consonants')" class="py-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition">
+            ဗျည်း ၄၄ လုံး (พยัญชนะ)
+          </button>
+          <button id="subtab-vowels" onclick="switchAlphaTab('vowels')" class="py-2 rounded-lg text-xs font-bold text-slate-600 transition">
+            သရများ (สระ)
+          </button>
+        </div>
+
+        <!-- Consonants View -->
+        <div id="alpha-consonants-view" class="space-y-2.5">
+          <!-- Class Filter -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="filterConsonants('all')" data-ccls="all" class="ccls-pill px-3 py-1 rounded-full text-[11px] font-bold bg-blue-700 text-white shrink-0">အားလုံး (၄၄)</button>
+            <button onclick="filterConsonants('mid')" data-ccls="mid" class="ccls-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 shrink-0">အလယ်ဗျည်း (၉)</button>
+            <button onclick="filterConsonants('high')" data-ccls="high" class="ccls-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 shrink-0">အမြင့်ဗျည်း (၁၁)</button>
+            <button onclick="filterConsonants('low')" data-ccls="low" class="ccls-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 shrink-0">အနိမ့်ဗျည်း (၂၄)</button>
+          </div>
+          <div id="consonants-grid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Vowels View -->
+        <div id="alpha-vowels-view" class="hidden space-y-2.5">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-[11px] text-emerald-900">
+            သရကတ်တစ်ခုချင်းစီကို နှိပ်၍ အသံတို/အသံရှည် ထွက်ပုံကို နားထောင်ပါ
+          </div>
+          <div id="vowels-grid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: ဘာသာပြန် (TRANSLATOR)                             -->
+      <!-- ========================================================= -->
+      <section id="view-translator" class="hidden space-y-3 fade-in">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between bg-slate-100 p-1.5 rounded-xl">
+            <span id="trans-from-label" class="flex-1 text-center text-xs font-bold text-blue-800 py-1.5">🇲🇲 မြန်မာ (Myanmar)</span>
+            <button onclick="swapTranslationLang()" class="p-2 bg-white rounded-lg shadow-sm border border-slate-200 text-blue-700 hover:bg-blue-50 active:scale-95 transition" title="ပြောင်းရန်">
+              ⇄
+            </button>
+            <span id="trans-to-label" class="flex-1 text-center text-xs font-bold text-indigo-800 py-1.5">🇹🇭 ထိုင်း (Thai)</span>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="text-[11px] font-semibold text-slate-500">ဘာသာပြန်လိုသော စာသား ရိုက်ထည့်ပါ</label>
+              <button onclick="clearTranslator()" class="text-[11px] text-rose-600 font-semibold">ရှင်းမည်</button>
+            </div>
+            <textarea id="trans-input" rows="3" placeholder="ဥပမာ - ကျွန်တော် သွေးတိုးရောဂါ ရှိပါတယ် ဆရာဝန်နဲ့ ပြချင်ပါတယ်..."
+              class="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50/70"></textarea>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="quickTranslate('နေမကောင်းလို့ ဆေးရုံသွားချင်ပါတယ်')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full">ဆေးရုံသွားချင်တယ်</button>
+            <button onclick="quickTranslate('ပတ်စ်ပို့ ရှိပါတယ်')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full">ပတ်စ်ပို့ ရှိပါတယ်</button>
+            <button onclick="quickTranslate('ဒါ ဘယ်လောက်လဲ')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full">ဒါ ဘယ်လောက်လဲ</button>
+          </div>
+
+          <button id="trans-submit-btn" onclick="performTranslation()" class="w-full py-3 bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white font-bold rounded-xl shadow-sm text-sm transition flex items-center justify-center gap-2">
+            <span>🌐 ဘာသာပြန်မည် (Translate)</span>
+          </button>
+
+          <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="trans-mode-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-700">ရလဒ် (Result)</span>
+              <div class="flex items-center gap-2">
+                <button id="trans-speak-btn" onclick="speakTranslatedText()" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">
+                  🔊 အသံထွက်
+                </button>
+                <button onclick="copyTranslatedText()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-100">
+                  📋 ကူးယူမည်
+                </button>
+              </div>
+            </div>
+            <div id="trans-output" class="thai-font text-lg font-bold text-slate-900 min-h-[42px] leading-relaxed break-words">
+              ဘာသာပြန်ရလဒ် ဤနေရာတွင် ပေါ်လာပါမည်...
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 5: ဉာဏ်စမ်း (QUIZ)                                   -->
+      <!-- ========================================================= -->
+      <section id="view-quiz" class="hidden space-y-3 fade-in">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-600">ဝေါဟာရ ဉာဏ်စမ်း</span>
+            <div class="flex items-center gap-2">
+              <span id="quiz-streak" class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">🔥 0</span>
+              <span id="quiz-score" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">ရမှတ်: 0</span>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-b from-slate-50 to-blue-50/60 border border-slate-200/80 rounded-2xl p-5 text-center">
+            <span id="quiz-cat-hint" class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 mb-2">
+              ကဏ္ဍ
+            </span>
+            <div id="q-thai" class="thai-font text-3xl font-bold text-blue-800 my-2">
+              สวัสดี
+            </div>
+            <div id="q-pron" class="text-xs text-slate-500 mb-3">ဆဝါဒီ</div>
+            <button id="q-speak-btn" onclick="speakCurrentQuiz()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-blue-600 text-white text-xs font-bold shadow-sm hover:bg-blue-700">
+              <span>🔊 အသံနားထောင်</span>
+            </button>
+          </div>
+
+          <div id="q-options" class="space-y-2.5"></div>
+
+          <div id="q-feedback" class="min-h-[42px] rounded-xl flex items-center justify-center text-xs font-bold px-3 text-center"></div>
+
+          <button onclick="nextQuizQuestion()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition">
+            နောက်မေးခွန်းတစ်ခု ↻
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Fixed 5-Tab Bottom Navigation Bar -->
+    <nav class="bg-white border-t border-slate-200 px-1 py-1.5 grid grid-cols-5 gap-0.5 fixed bottom-0 w-full max-w-md z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+      <button onclick="switchMainTab('phrases')" id="nav-phrases" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-700 bg-blue-50/80 font-bold">
+        <span class="text-lg leading-none">🗣️</span>
+        <span class="text-[10px] mt-1">စကားပြော</span>
+      </button>
+      <button onclick="switchMainTab('vocab')" id="nav-vocab" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium">
+        <span class="text-lg leading-none">📚</span>
+        <span class="text-[10px] mt-1">ဝေါဟာရဘဏ်</span>
+      </button>
+      <button onclick="switchMainTab('alphabet')" id="nav-alphabet" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium">
+        <span class="text-lg leading-none">กข</span>
+        <span class="text-[10px] mt-1">ဗျည်း/သရ</span>
+      </button>
+      <button onclick="switchMainTab('translator')" id="nav-translator" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium">
+        <span class="text-lg leading-none">🌐</span>
+        <span class="text-[10px] mt-1">ဘာသာပြန်</span>
+      </button>
+      <button onclick="switchMainTab('quiz')" id="nav-quiz" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium">
+        <span class="text-lg leading-none">🎯</span>
+        <span class="text-[10px] mt-1">ဉာဏ်စမ်း</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PHRASES & MEDICAL / DISEASES DATABASE (NO ROYAL TERMS)
+    // =========================================================================
+    const categories = [
+      { id: "all", label: "အားလုံး" },
+      { id: "health", label: "🏥 ဆေးရုံ/ရောဂါများ" },
+      { id: "police", label: "👮 ရဲ/လုံခြုံရေး" },
+      { id: "greeting", label: "👋 နှုတ်ဆက်စကား" },
+      { id: "food", label: "🍜 အစားအသောက်" },
+      { id: "travel", label: "🚕 ခရီးသွား/ဈေးဝယ်" }
+    ];
+
+    const phrasesData = [
+      // Medical, Diseases & Hospital Symptoms (ဆေးရုံ/ရောဂါများ)
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "ไม่สบาย", mmPron: "မိုင် ဆဘိုင်", burmese: "နေမကောင်းဘူး" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "เป็นไข้ / ตัวร้อน", mmPron: "ပင် ခိုင်း / တွာ ရွန်း", burmese: "ဖျားနေတယ် / ကိုယ်ပူနေတယ်" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "ไข้เลือดออก", mmPron: "ခိုင်း လွတ် အော့", burmese: "သွေးလွန်တုပ်ကွေးရောဂါ" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "ไข้หวัดใหญ่", mmPron: "ခိုင်း ဝပ် ယိုင်", burmese: "တုပ်ကွေးရောဂါ (ရာသီတုပ်ကွေး)" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "ปวดหัว / เวียนหัว", mmPron: "ပွတ် ဟွာ / ဝီယန် ဟွာ", burmese: "ခေါင်းကိုက်တယ် / ခေါင်းမူးတယ်" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "โรคกระเพาะ / ปวดท้อง", mmPron: "ရို့ ကရာဖော့ / ပွတ် ထောင့်", burmese: "အစာအိမ်ရောဂါ / ဗိုက်အောင့်တယ်" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "ท้องเสีย / ถ่ายเหลว", mmPron: "ထောင့် ဆီယာ / ထိုင် လဲဝ်", burmese: "ဝမ်းလျှောတယ် / ဝမ်းပျက်တယ်" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "อาหารเป็นพิษ", mmPron: "အာဟန် ပင် ဖစ်", burmese: "အစာအဆိပ်သင့်ခြင်း" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "โรคความดันโลหิตสูง", mmPron: "ရို့ ခွမ်ဒန် လိုဟစ် ဆုန်", burmese: "သွေးတိုးရောဂါ" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "โรคเบาหวาน", mmPron: "ရို့ ဘောင်ဝမ်", burmese: "ဆီးချိုရောဂါ" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "โรคหัวใจ", mmPron: "ရို့ ဟွာကျိုင်း", burmese: "နှလုံးရောဂါ" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "โรคไต", mmPron: "ရို့ တိုင်", burmese: "ကျောက်ကပ်ရောဂါ" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "โรคหอบหืด / หายใจไม่ออก", mmPron: "ရို့ ဟော့ပ်ဟု / ဟိုင်ကျိုင်း မိုင် အော့", burmese: "ပန်းနာရင်ကျပ် / အသက်ရှူကျပ်တယ်" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "เจ็บคอ / ไอมีเสมหะ", mmPron: "ကျစ် ခေါ / အိုင် မီး ဆေမဟ", burmese: "လည်ချောင်းနာတယ် / ချွဲကျပ်ချောင်းဆိုးတယ်" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "ภูมิแพ้ / แพ้อาหาร", mmPron: "ဖူးမ်ဖဲ / ဖဲ အာဟန်", burmese: "ဓာတ်မတည့်ခြင်း / အစားအစာ ဓာတ်မတည့်ခြင်း" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "แพ้ยา", mmPron: "ဖဲ ယာ", burmese: "ဆေးမတည့်ဘူး (ဆေးဓာတ်မတည့်ခြင်း)" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "โรคผิวหนัง / ผื่นคัน", mmPron: "ရို့ ဖိဝ်နန် / ဖွန် ခန်", burmese: "အရေပြားရောဂါ / အနီစက်ထွက်ပြီး ယားယံခြင်း" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "ปวดฟัน / เหงือกบวม", mmPron: "ပွတ် ဖန် / ငူအတ် ဘွမ်", burmese: "သွားကိုက်တယ် / သွားဖုံးရောင်တယ်" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "กระดูกหัก / ข้อเท้าแพลง", mmPron: "ကရာဒူ ဟတ် / ခေါ့ထောက် ဖလဲန်", burmese: "အရိုးကျိုးခြင်း / ခြေချင်းဝတ်လည်ခြင်း" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "มีแผล / เลือดออก", mmPron: "မီး ဖလဲ / လွတ် အော့", burmese: "ဒဏ်ရာရထားတယ် / သွေးထွက်နေတယ်" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "ตั้งครรภ์ / ฝากครรภ์", mmPron: "တန့်ခန် / ဖတ်ခန်", burmese: "ကိုယ်ဝန်ရှိနေတယ် / ကိုယ်ဝန်အပ်နှံခြင်း" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "ปวดประจำเดือน", mmPron: "ပွတ် ပရာကျမ်ဒူအန်", burmese: "ရာသီလာစဉ် ကိုက်ခဲခြင်း" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "ช่วยพาไปโรงพยาบาลหน่อย", mmPron: "ချွေ့ ဖာ ပိုင် ရုန်ဖယာဘန် နွိုင်", burmese: "ဆေးရုံကို လိုက်ပို့ပေးပါဦး" },
+      { cat: "health", catName: "ဆေးရုံ/ရောဂါများ", thai: "ขอยาแก้ปวดลดไข้", mmPron: "ခေါ် ယာ ကဲ ပွတ် လွတ် ခိုင်း", burmese: "အကိုက်အခဲပျောက်ဆေးနှင့် အဖျားကျဆေး ပေးပါ" },
+
+      // Police & Security (ရဲ/လုံခြုံရေး)
+      { cat: "police", catName: "ရဲ/လုံခြုံရေး", thai: "มีพาสปอร์ตครับ / ค่ะ", mmPron: "မီး ဖတ်စပို့ ခရပ်/ခ", burmese: "ပတ်စ်ပို့ ရှိပါတယ်" },
+      { cat: "police", catName: "ရဲ/လုံခြုံရေး", thai: "มีใบอนุญาตทำงาน", mmPron: "မီး ဘိုင် အနုယတ် ထမ်ငန်", burmese: "အလုပ်လုပ်ခွင့်လက်မှတ် (Work Permit) ရှိပါတယ်" },
+      { cat: "police", catName: "ရဲ/လုံခြုံရေး", thai: "ขอความช่วยเหลือหน่อย", mmPron: "ခေါ် ခွမ် ချွေ့လျူအာ နွိုင်", burmese: "အကူအညီ တောင်းပါရစေ" },
+      { cat: "police", catName: "ရဲ/လုံခြုံရေး", thai: "หลงทางครับ / ค่ะ", mmPron: "လုန် ထန် ခရပ်/ခ", burmese: "လမ်းပျောက်နေလို့ပါ" },
+      { cat: "police", catName: "ရဲ/လုံခြုံရေး", thai: "ขออนุญาตโทรศัพท์หน่อย", mmPron: "ခေါ် အနုယတ် ထိုရဆပ် နွိုင်", burmese: "ဖုန်းဆက်ခွင့် ပြုပါခင်ဗျာ/ရှင့်" },
+      { cat: "police", catName: "ရဲ/လုံခြုံရေး", thai: "ช่วยเรียกล่ามให้หน่อย", mmPron: "ချွေ့ ရိယတ် လမ့် ဟိုင်း နွိုင်", burmese: "စကားပြန် ခေါ်ပေးပါ" },
+      { cat: "police", catName: "ရဲ/လုံခြုံရေး", thai: "กระเป๋าเงินหาย", mmPron: "ကရာပေါင် ငွန်း ဟိုင်", burmese: "ပိုက်ဆံအိတ် ပျောက်သွားလို့ပါ" },
+      { cat: "police", catName: "ရဲ/လုံခြုံရေး", thai: "สถานีตำรวจอยู่ที่ไหน", mmPron: "ဆထာနီး တမ်ရွတ် ယူ ထီးနိုင်", burmese: "ရဲစခန်း ဘယ်မှာလဲ" },
+
+      // Greetings (နှုတ်ဆက်စကား)
+      { cat: "greeting", catName: "နှုတ်ဆက်စကား", thai: "สวัสดีครับ / ค่ะ", mmPron: "ဆဝါဒီ ခရပ်/ခ", burmese: "မင်္ဂလာပါ" },
+      { cat: "greeting", catName: "နှုတ်ဆက်စကား", thai: "ขอบคุณมาก", mmPron: "ခေါ့ပ်ခွန် မတ်", burmese: "ကျေးဇူးအများကြီးတင်ပါတယ်" },
+      { cat: "greeting", catName: "နှုတ်ဆက်စကား", thai: "ขอโทษครับ / ค่ะ", mmPron: "ခေါ်ထို့ ခရပ်/ခ", burmese: "တောင်းပန်ပါတယ် / ခွင့်လွှတ်ပါ" },
+      { cat: "greeting", catName: "နှုတ်ဆက်စကား", thai: "ไม่เป็นไร", mmPron: "မိုင် ပင် ရိုင်", burmese: "ကိစ္စမရှိပါဘူး / ရပါတယ်" },
+      { cat: "greeting", catName: "နှုတ်ဆက်စကား", thai: "สบายดีไหม", mmPron: "ဆဘိုင်ဒီ မိုင်", burmese: "နေကောင်းရဲ့လား" },
+
+      // Food (အစားအသောက်)
+      { cat: "food", catName: "အစားအသောက်", thai: "หิวข้าวแล้ว", mmPron: "ဟိဝ် ခေါက် လဲဝ်", burmese: "ထမင်းဆာနေပြီ" },
+      { cat: "food", catName: "အစားအသောက်", thai: "อร่อยมาก", mmPron: "အရွိုင် မတ်", burmese: "အရမ်းအရသာရှိတယ်" },
+      { cat: "food", catName: "အစားအသောက်", thai: "ไม่เผ็ด", mmPron: "မိုင် ဖစ်", burmese: "အစပ်မထည့်ပါနဲ့ (မစပ်ဘူး)" },
+      { cat: "food", catName: "အစားအသောက်", thai: "ไม่ใส่ผงชูรส", mmPron: "မိုင် ဆိုင် ဖုန်ချူးရွတ်", burmese: "အချိုမှုန့် မထည့်ပါနဲ့" },
+      { cat: "food", catName: "အစားအသောက်", thai: "เก็บเงินด้วยครับ / ค่ะ", mmPron: "ကစ် ငွန်း ဒွေ့ ခရပ်/ခ", burmese: "ငွေရှင်းပါမယ်" },
+
+      // Travel & Shopping (ခရီးသွား/ဈေးဝယ်)
+      { cat: "travel", catName: "ခရီးသွား/ဈေးဝယ်", thai: "ราคาเท่าไหร่", mmPron: "ရာခါ ထောက်ရိုင်", burmese: "ဈေးဘယ်လောက်လဲ" },
+      { cat: "travel", catName: "ခရီးသွား/ဈေးဝယ်", thai: "ลดได้ไหม", mmPron: "လွတ် ဒိုင်း မိုင်", burmese: "ဈေးလျှော့လို့ရမလား" },
+      { cat: "travel", catName: "ခရီးသွား/ဈေးဝယ်", thai: "ห้องน้ำอยู่ที่ไหน", mmPron: "ဟောင့်နမ့် ယူ ထီးနိုင်", burmese: "သန့်စင်ခန်း ဘယ်မှာလဲ" },
+      { cat: "travel", catName: "ခရီးသွား/ဈေးဝယ်", thai: "จอดตรงนี้ครับ / ค่ะ", mmPron: "ကျော့ တရုန် နီး ခရပ်/ခ", burmese: "ဒီနေရာမှာ ရပ်ပေးပါ" }
+    ];
+
+    // =========================================================================
+    // 2. VOCABULARY BANK (ကြိယာ၊ နာမဝိသေသန၊ နာမ်၊ အချိန်/ကိန်းဂဏန်း)
+    // =========================================================================
+    const vocabGroups = [
+      { id: "all", label: "အားလုံး" },
+      { id: "verb", label: "🏃 ကြိယာ (Verbs)" },
+      { id: "adj", label: "✨ နာမဝိသေသန (Adj)" },
+      { id: "noun", label: "📦 နာမ် (Nouns)" },
+      { id: "time", label: "⏰ အချိန်/ကိန်းဂဏန်း" }
+    ];
+
+    const vocabBank = [
+      // Verbs (ကြိယာများ)
+      { t: "กิน / ทาน", p: "ကင်းန် / ထန်", b: "စားသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ดื่ม", p: "ဒူအမ်", b: "သောက်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ไป", p: "ပိုင်", b: "သွားသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "มา", p: "မာ", b: "လာသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "กลับ", p: "ကလပ်", b: "ပြန်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "นอน", p: "နောန်", b: "အိပ်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ตื่น", p: "တူအန်", b: "အိပ်ရာထသည် / နိုးသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "นั่ง", p: "နန့်", b: "ထိုင်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ยืน", p: "ယွန်း", b: "မတ်တပ်ရပ်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "เดิน", p: "ဒွန်း", b: "လမ်းလျှောက်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "วิ่ง", p: "ဝိန့်", b: "ပြေးသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "พูด", p: "ဖု", b: "စကားပြောသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ฟัง", p: "ဖန်", b: "နားထောင်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ดู / มอง", p: "ဒူ / မောင်", b: "ကြည့်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "อ่าน", p: "အန်", b: "စာဖတ်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "เขียน", p: "ခီယန်", b: "စာရေးသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ทำ", p: "ထမ်", b: "ပြုလုပ်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ทำงาน", p: "ထမ်ငန်", b: "အလုပ်လုပ်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "พักผ่อน", p: "ဖတ်ဖွန်", b: "အနားယူသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ซื้อ", p: "ဆူး", b: "ဝယ်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ขาย", p: "ခိုင်", b: "ရောင်းသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "จ่าย", p: "ကျိုင်", b: "ငွေပေးချေသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ให้", p: "ဟိုင်း", b: "ပေးသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "เอา / รับ", p: "အောင် / ရပ်", b: "ယူသည် / လက်ခံသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ช่วย", p: "ချွေ့", b: "ကူညီသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "รอ", p: "ရော", b: "စောင့်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "รู้", p: "ရူး", b: "သိသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "เข้าใจ", p: "ခေါက်ကျိုင်း", b: "နားလည်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ลืม", p: "လွမ်း", b: "မေ့သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "จำ", p: "ကျမ်", b: "မှတ်မိသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "รัก", p: "ရတ်", b: "ချစ်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ชอบ", p: "ချော့ပ်", b: "နှစ်သက်သည် / ကြိုက်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "เปิด", p: "ပွတ်", b: "ဖွင့်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ปิด", p: "ပစ်", b: "ပိတ်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ล้าง", p: "လန့်", b: "ဆေးကြောသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "อาบน้ำ", p: "အပ်နမ့်", b: "ရေချိုးသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ซักผ้า", p: "ဆတ်ဖား", b: "အဝတ်လျှော်သည်", g: "verb", gName: "ကြိယာ" },
+      { t: "ขับรถ", p: "ခပ်ရွတ်", b: "ကားမောင်းသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "หา", p: "ဟာ", b: "ရှာဖွေသည်", g: "verb", gName: "ကြိယာ" },
+      { t: "เจอ / พบ", p: "ကျော / ဖွတ်", b: "တွေ့ဆုံသည်", g: "verb", gName: "ကြိယာ" },
+
+      // Adjectives (နာမဝိသေသနများ)
+      { t: "ดี", p: "ဒီ", b: "ကောင်းသော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "ไม่ดี / แย่", p: "မိုင်ဒီ / ယဲ", b: "မကောင်းသော / ဆိုးသော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "ใหญ่", p: "ယိုင်", b: "ကြီးသော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "เล็ก", p: "လစ်", b: "သေးငယ်သော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "มาก / เยอะ", p: "မတ် / ယော့", b: "များသော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "น้อย", p: "နွိုင်", b: "နည်းသော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "ร้อน", p: "ရွန်း", b: "ပူသော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "หนาว / เย็น", p: "နောင် / ယင်းန်", b: "အေးသော / ချမ်းသော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "แพง", p: "ဖဲန်", b: "ဈေးကြီးသော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "ถูก", p: "ထူ", b: "ဈေးပေါသော / မှန်ကန်သော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "เร็ว", p: "ရဲဝ်", b: "မြန်သော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "ช้า", p: "ချား", b: "နှေးသော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "ใหม่", p: "မိုင်", b: "အသစ်ဖြစ်သော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "เก่า", p: "ကောင်", b: "အဟောင်းဖြစ်သော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "สวย", p: "ဆွေ", b: "လှပသော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "หล่อ", p: "လော", b: "ချောမောသော (အမျိုးသား)", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "สะอาด", p: "ဆအတ်", b: "သန့်ရှင်းသော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "สกปรก", p: "ဆွတ်ကပရွတ်", b: "ညစ်ပတ်သော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "ใกล้", p: "ကလိုင်း", b: "နီးသော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "ไกล", p: "ကလိုင်", b: "ဝေးသော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "ง่าย", p: "ငိုင်း", b: "လွယ်ကူသော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "ยาก", p: "ယတ်", b: "ခက်ခဲသော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "เหนื่อย", p: "နူအေ့", b: "ပင်ပန်းသော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "หิว", p: "ဟိဝ်", b: "ဆာလောင်သော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "อิ่ม", p: "အိမ်", b: "ဗိုက်ပြည့်သော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "หนัก", p: "နတ်", b: "လေးလံသော / ပြင်းထန်သော", g: "adj", gName: "နာမဝိသေသန" },
+      { t: "เบา", p: "ဘောင်", b: "ပေါ့ပါးသော", g: "adj", gName: "နာမဝိသေသန" },
+
+      // Nouns (နာမ်များ)
+      { t: "บ้าน", p: "ဘန့်", b: "အိမ်", g: "noun", gName: "နာမ်" },
+      { t: "ห้อง", p: "ဟောင့်", b: "အခန်း", g: "noun", gName: "နာမ်" },
+      { t: "โรงเรียน", p: "ရုန်ရီယန်", b: "စာသင်ကျောင်း", g: "noun", gName: "နာမ်" },
+      { t: "โรงพยาบาล", p: "ရုန်ဖယာဘန်", b: "ဆေးရုံ", g: "noun", gName: "နာမ်" },
+      { t: "โรงงาน", p: "ရုန်ငန်", b: "စက်ရုံ", g: "noun", gName: "နာမ်" },
+      { t: "ตลาด", p: "တလတ်", b: "ဈေး", g: "noun", gName: "နာမ်" },
+      { t: "ร้านค้า", p: "ရန့်ခါး", b: "ဈေးဆိုင်", g: "noun", gName: "နာမ်" },
+      { t: "วัด", p: "ဝပ်", b: "ဘုန်းကြီးကျောင်း / ဘုရား", g: "noun", gName: "နာမ်" },
+      { t: "ธนาคาร", p: "ထနာခန်", b: "ဘဏ်", g: "noun", gName: "နာမ်" },
+      { t: "เงิน", p: "ငွန်း", b: "ပိုက်ဆံ / ငွေ", g: "noun", gName: "နာမ်" },
+      { t: "น้ำ", p: "နမ့်", b: "ရေ", g: "noun", gName: "နာမ်" },
+      { t: "ข้าว", p: "ခေါက်", b: "ထမင်း / ဆန်", g: "noun", gName: "နာမ်" },
+      { t: "ยา", p: "ယာ", b: "ဆေးဝါး", g: "noun", gName: "နာမ်" },
+      { t: "หมอ", p: "မော်", b: "ဆရာဝန်", g: "noun", gName: "နာမ်" },
+      { t: "พยาบาล", p: "ဖယာဘန်", b: "သူနာပြု", g: "noun", gName: "နာမ်" },
+      { t: "ตำรวจ", p: "တမ်ရွတ်", b: "ရဲသား", g: "noun", gName: "နာမ်" },
+      { t: "เพื่อน", p: "ဖူအန်", b: "သူငယ်ချင်း", g: "noun", gName: "နာမ်" },
+      { t: "ครอบครัว", p: "ခရော့ပ်ခရွာ", b: "မိသားစု", g: "noun", gName: "နာမ်" },
+      { t: "โทรศัพท์", p: "ထိုရဆပ်", b: "တယ်လီဖုန်း", g: "noun", gName: "နာမ်" },
+      { t: "รถ", p: "ရွတ်", b: "ကား / ယာဉ်", g: "noun", gName: "နာမ်" },
+      { t: "ถนน", p: "ထနွန်", b: "လမ်းမ", g: "noun", gName: "နာမ်" },
+      { t: "เสื้อผ้า", p: "ဆူအာဖား", b: "အဝတ်အစား", g: "noun", gName: "နာမ်" },
+      { t: "รองเท้า", p: "ရောင်ထောက်", b: "ဖိနပ်", g: "noun", gName: "နာမ်" },
+
+      // Time & Numbers (အချိန်နှင့် ကိန်းဂဏန်းများ)
+      { t: "วันนี้", p: "ဝမ်နီး", b: "ဒီနေ့", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "พรุ่งนี้", p: "ဖရုန့်နီး", b: "မနက်ဖြန်", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "เมื่อวาน", p: "မူအာဝမ်", b: "မနေ့က", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "ตอนนี้", p: "တောန်နီး", b: "အခု / ယခု", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "เช้า", p: "ချောက်", b: "မနက်ပိုင်း", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "กลางวัน", p: "ကလန်ဝမ်", b: "နေ့လယ်ပိုင်း", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "เย็น", p: "ယင်းန်", b: "ညနေပိုင်း", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "กลางคืน", p: "ကလန်ခွန်း", b: "ညပိုင်း", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "หนึ่ง (๑)", p: "နွန်", b: "တစ် (၁)", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "สอง (๒)", p: "ဆောင်", b: "နှစ် (၂)", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "สาม (๓)", p: "ဆမ်", b: "သုံး (၃)", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "สี่ (๔)", p: "ဆီ", b: "လေး (၄)", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "ห้า (๕)", p: "ဟား", b: "ငါး (၅)", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "หก (๖)", p: "ဟွတ်", b: "ခြောက် (၆)", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "เจ็ด (๗)", p: "ကျစ်", b: "ခုနစ် (၇)", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "แปด (๘)", p: "ပက်", b: "ရှစ် (၈)", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "เก้า (๙)", p: "ကောက်", b: "ကိုး (၉)", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "สิบ (๑๐)", p: "ဆစ်", b: "တစ်ဆယ် (၁၀)", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "ร้อย (๑๐๐)", p: "ရွိုင်", b: "တစ်ရာ (၁၀၀)", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" },
+      { t: "พัน (๑,๐๐๐)", p: "ဖန်", b: "တစ်ထောင် (၁,၀၀၀)", g: "time", gName: "အချိန်/ကိန်းဂဏန်း" }
+    ];
+
+    // =========================================================================
+    // 3. THAI ALPHABET (ဗျည်း ၄၄ လုံး နှင့် သရများ)
+    // =========================================================================
+    const consonants44 = [
+      { char: "ก", word: "ก ไก่", pron: "ကော ကိုင်", meaning: "ကြက်", cls: "mid", clsLabel: "အလယ် (Mid)" },
+      { char: "ข", word: "ข ไข่", pron: "ခေါ် ခိုင်", meaning: "ကြက်ဥ", cls: "high", clsLabel: "အမြင့် (High)" },
+      { char: "ฃ", word: "ฃ ขวด", pron: "ခေါ် ခွတ်", meaning: "ပုလင်း (ရှေးသုံး)", cls: "high", clsLabel: "အမြင့် (High)" },
+      { char: "ค", word: "ค ควาย", pron: "ခေါ ခွိုင်", meaning: "ကျွဲ", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ฅ", word: "ฅ คน", pron: "ခေါ ခွန်", meaning: "လူ (ရှေးသုံး)", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ฆ", word: "ฆ ระฆัง", pron: "ခေါ ရခန်", meaning: "ခေါင်းလောင်း", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ง", word: "ง งู", pron: "ငေါ ငူး", meaning: "မြွေ", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "จ", word: "จ จาน", pron: "ကျော ကျန်", meaning: "ပန်းကန်ပြား", cls: "mid", clsLabel: "အလယ် (Mid)" },
+      { char: "ฉ", word: "ฉ ฉิ่ง", pron: "ချော် ချိန်", meaning: "လင်းကွင်း", cls: "high", clsLabel: "အမြင့် (High)" },
+      { char: "ช", word: "ช ช้าง", pron: "ချော ချန့်", meaning: "ဆင်", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ซ", word: "ซ โซ่", pron: "ဆော ဆို့", meaning: "သံကြိုး", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ฌ", word: "ฌ เฌอ", pron: "ချော ချော", meaning: "သစ်ပင်", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ญ", word: "ญ หญิง", pron: "ယော ယိန်", meaning: "အမျိုးသမီး", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ฎ", word: "ฎ ชฎา", pron: "ဒေါ ချဒါ", meaning: "သရဖူ", cls: "mid", clsLabel: "အလယ် (Mid)" },
+      { char: "ฏ", word: "ฏ ปฏัก", pron: "တော ပတက်", meaning: "လှံတံ", cls: "mid", clsLabel: "အလယ် (Mid)" },
+      { char: "ฐ", word: "ฐ ฐาน", pron: "ထော် ထန်", meaning: "အောက်ခံခုံ", cls: "high", clsLabel: "အမြင့် (High)" },
+      { char: "ฑ", word: "ฑ มณโฑ", pron: "ထော မွန်ထို", meaning: "မန္ဒောဒရီ", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ฒ", word: "ฒ ผู้เฒ่า", pron: "ထော ဖူးထောက်", meaning: "သက်ကြီးရွယ်အို", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ณ", word: "ณ เณร", pron: "နော နိန်း", meaning: "ကိုရင်", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ด", word: "ด เด็ก", pron: "ဒေါ ဒစ်", meaning: "ကလေး", cls: "mid", clsLabel: "အလယ် (Mid)" },
+      { char: "ต", word: "ต เต่า", pron: "တော တောင်", meaning: "လိပ်", cls: "mid", clsLabel: "အလယ် (Mid)" },
+      { char: "ถ", word: "ถ ถุง", pron: "ထော် ထုန်", meaning: "အိတ်", cls: "high", clsLabel: "အမြင့် (High)" },
+      { char: "ท", word: "ท ทหาร", pron: "ထော ထဟန်", meaning: "စစ်သား", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ธ", word: "ธ ธง", pron: "ထော ထုန်", meaning: "အလံ", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "น", word: "น หนู", pron: "နော နူး", meaning: "ကြွက်", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "บ", word: "บ ใบไม้", pron: "ဘော ဘိုင်မိုင်း", meaning: "သစ်ရွက်", cls: "mid", clsLabel: "အလယ် (Mid)" },
+      { char: "ป", word: "ป ปลา", pron: "ပေါ ပလာ", meaning: "ငါး", cls: "mid", clsLabel: "အလယ် (Mid)" },
+      { char: "ผ", word: "ผ ผึ้ง", pron: "ဖော် ဖွန့်", meaning: "ပျား", cls: "high", clsLabel: "အမြင့် (High)" },
+      { char: "ฝ", word: "ฝ ฝา", pron: "ဖော် ဖာ", meaning: "အဖုံး", cls: "high", clsLabel: "အမြင့် (High)" },
+      { char: "พ", word: "พ พาน", pron: "ဖော ဖန်", meaning: "ကလပ်", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ฟ", word: "ฟ ฟัน", pron: "ဖော ဖန်", meaning: "သွား", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ภ", word: "ภ สำเภา", pron: "ဖော ဆမ်ဖောင်", meaning: "ရွက်လှေ", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ม", word: "ม ม้า", pron: "မော မား", meaning: "မြင်း", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ย", word: "ย ยักษ์", pron: "ယော ယတ်", meaning: "ဘီလူး", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ร", word: "ร เรือ", pron: "ရော ရူအာ", meaning: "လှေ", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ล", word: "ล ลิง", pron: "လော လိန်", meaning: "မျောက်", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ว", word: "ว แหวน", pron: "ဝေါ ဝဲန်", meaning: "လက်စွပ်", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "ศ", word: "ศ ศาลา", pron: "ဆော် ဆာလာ", meaning: "ဇရပ်", cls: "high", clsLabel: "အမြင့် (High)" },
+      { char: "ษ", word: "ษ ฤๅษี", pron: "ဆော် ရူဆီး", meaning: "ရသေ့", cls: "high", clsLabel: "အမြင့် (High)" },
+      { char: "ส", word: "ส เสือ", pron: "ဆော် ဆူအာ", meaning: "ကျား", cls: "high", clsLabel: "အမြင့် (High)" },
+      { char: "ห", word: "ห หีบ", pron: "ဟော် ဟိပ်", meaning: "သေတ္တာ", cls: "high", clsLabel: "အမြင့် (High)" },
+      { char: "ฬ", word: "ฬ จุฬา", pron: "လော ကျုလာ", meaning: "စွန်", cls: "low", clsLabel: "အနိမ့် (Low)" },
+      { char: "อ", word: "อ อ่าง", pron: "အော အန်", meaning: "ဇလုံ", cls: "mid", clsLabel: "အလယ် (Mid)" },
+      { char: "ฮ", word: "ฮ นกฮูก", pron: "ဟော နွတ်ဟု", meaning: "ဇီးကွက်", cls: "low", clsLabel: "အနိမ့် (Low)" }
+    ];
+
+    const thaiVowels = [
+      { symbol: "-ะ", sample: "กะ", name: "သရ အ (အသံတို)", pron: "အ (-a)" },
+      { symbol: "-า", sample: "กา", name: "သရ အာ (အသံရှည်)", pron: "အာ (-aa)" },
+      { symbol: "-ิ", sample: "กิ", name: "သရ အိ (အသံတို)", pron: "အိ (-i)" },
+      { symbol: "-ี", sample: "กี", name: "သရ အီး (အသံရှည်)", pron: "အီး (-ii)" },
+      { symbol: "-ึ", sample: "กึ", name: "သရ အึ (အသံတို)", pron: "အึ (-ue)" },
+      { symbol: "-ื", sample: "คือ", name: "သရ အឺ (အသံရှည်)", pron: "အឺ (-uee)" },
+      { symbol: "-ุ", sample: "กุ", name: "သရ အု (အသံတို)", pron: "အု (-u)" },
+      { symbol: "-ู", sample: "กู", name: "သရ အူး (အသံရှည်)", pron: "အူး (-uu)" },
+      { symbol: "เ-ะ", sample: "เกะ", name: "သရ အေ့ (အသံတို)", pron: "အေ့ (-e)" },
+      { symbol: "เ-", sample: "เก", name: "သရ အေ (အသံရှည်)", pron: "အေ (-ee)" },
+      { symbol: "แ-ะ", sample: "แกะ", name: "သရ အဲ့ (အသံတို)", pron: "အဲ့ (-ae)" },
+      { symbol: "แ-", sample: "แก", name: "သရ အဲ (အသံရှည်)", pron: "အဲ (-aee)" },
+      { symbol: "โ-ะ", sample: "โกะ", name: "သရ အို့ (အသံတို)", pron: "အို့ (-o)" },
+      { symbol: "โ-", sample: "โก", name: "သရ အို (အသံရှည်)", pron: "အို (-oo)" },
+      { symbol: "เ-าะ", sample: "เกาะ", name: "သရ အော့ (အသံတို)", pron: "အော့ (-or)" },
+      { symbol: "-อ", sample: "กอ", name: "သရ အော (အသံရှည်)", pron: "အော (-oor)" },
+      { symbol: "เ-ีย", sample: "เกีย", name: "သရ အီယာ", pron: "အီယာ (-ia)" },
+      { symbol: "เ-ือ", sample: "เกือ", name: "သရ အူအာ", pron: "အူအာ (-uea)" },
+      { symbol: "-ัว", sample: "กัว", name: "သရ အူဝါ", pron: "အူဝါ (-ua)" },
+      { symbol: "ไ- / ใ-", sample: "ไป / ใจ", name: "သရ အိုင်", pron: "အိုင် (-ai)" },
+      { symbol: "เ-า", sample: "เกา", name: "သရ အောင်", pron: "အောင် (-ao)" },
+      { symbol: "-ำ", sample: "กำ", name: "သရ အမ်", pron: "အမ် (-am)" }
+    ];
+
+    // =========================================================================
+    // STATE & CORE UTILITIES
+    // =========================================================================
+    let activeCategory = "all";
+    let activeVocabGroup = "all";
+    let activeConsonantClass = "all";
+    let transFrom = "my";
+    let transTo = "th";
+    let currentQuizItem = null;
+    let quizScore = 0;
+    let quizStreak = 0;
+    let quizLocked = false;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const banner = document.getElementById("toast-banner");
+      const text = document.getElementById("toast-text");
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add("hidden"), 2200);
+    }
+
+    function speakText(text, btnId) {
+      if (!text) return;
+      const btn = btnId ? document.getElementById(btnId) : null;
+      if (btn) btn.classList.add("speaking-active");
+
+      const done = () => {
+        if (btn) btn.classList.remove("speaking-active");
+      };
+
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "th-TH";
+          utter.rate = 0.88;
+          utter.onend = done;
+          utter.onerror = done;
+          window.speechSynthesis.speak(utter);
+          showToast("🔊 " + text);
+          setTimeout(done, 2400);
+        } catch (e) {
+          showToast("🔊 " + text);
+          setTimeout(done, 1200);
+        }
+      } else {
+        showToast("🔊 " + text);
+        setTimeout(done, 1200);
+      }
+    }
+
+    function speakFromAttr(el) {
+      const text = el.getAttribute("data-speak");
+      if (text) speakText(text, el.id || null);
+    }
+
+    // =========================================================================
+    // NAVIGATION
+    // =========================================================================
+    function switchMainTab(tabName) {
+      const tabs = ["phrases", "vocab", "alphabet", "translator", "quiz"];
+      tabs.forEach(t => {
+        const view = document.getElementById("view-" + t);
+        const nav = document.getElementById("nav-" + t);
+        if (!view || !nav) return;
+        if (t === tabName) {
+          view.classList.remove("hidden");
+          nav.className = "nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-700 bg-blue-50/80 font-bold";
+        } else {
+          view.classList.add("hidden");
+          nav.className = "nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium";
+        }
+      });
+
+      if (tabName === "quiz" && !currentQuizItem) {
+        nextQuizQuestion();
+      }
+    }
+
+    // =========================================================================
+    // TAB 1: PHRASES & MEDICAL
+    // =========================================================================
+    function renderCategoryPills() {
+      const container = document.getElementById("category-pills");
+      if (!container) return;
+      container.innerHTML = "";
+      categories.forEach(cat => {
+        const btn = document.createElement("button");
+        const isActive = cat.id === activeCategory;
+        btn.className = isActive
+          ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-700 text-white shadow-sm shrink-0 transition"
+          : "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 shrink-0 transition";
+        btn.textContent = cat.label;
+        btn.onclick = () => {
+          activeCategory = cat.id;
+          renderCategoryPills();
+          renderPhrases();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderPhrases() {
+      const searchEl = document.getElementById("phrase-search");
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : "";
+
+      const filtered = phrasesData.filter(item => {
+        const matchCat = activeCategory === "all" || item.cat === activeCategory;
+        const matchSearch = !query ||
+          item.thai.toLowerCase().includes(query) ||
+          item.burmese.toLowerCase().includes(query) ||
+          item.mmPron.toLowerCase().includes(query);
+        return matchCat && matchSearch;
+      });
+
+      const activeCatObj = categories.find(c => c.id === activeCategory);
+      document.getElementById("phrase-section-title").textContent = activeCatObj ? activeCatObj.label : "စကားပြောများ";
+      document.getElementById("phrase-count").textContent = filtered.length + " ခု";
+
+      const list = document.getElementById("phrases-list");
+      list.innerHTML = "";
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-sm border border-slate-200">ရှာဖွေသော စကားလုံး မတွေ့ပါ</div>';
+        return;
+      }
+
+      filtered.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 hover:border-blue-300 transition";
+        const btnId = "p-btn-" + idx;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex-1">
+              <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 mb-1.5">
+                ${item.catName}
+              </span>
+              <div class="thai-font text-xl font-bold text-blue-800 leading-snug">
+                ${item.thai}
+              </div>
+              <div class="text-xs font-semibold text-indigo-600 mt-1">
+                🗣️ ${item.mmPron}
+              </div>
+              <div class="text-sm font-bold text-slate-800 mt-2 pt-2 border-t border-slate-100">
+                ${item.burmese}
+              </div>
+            </div>
+            <button id="${btnId}" data-speak="${item.thai}" onclick="speakFromAttr(this)"
+              class="w-11 h-11 rounded-2xl bg-blue-50 hover:bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 transition shadow-sm border border-blue-100">
+              <span class="text-lg">🔊</span>
+            </button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // TAB 2: VOCABULARY BANK
+    // =========================================================================
+    function renderVocabPills() {
+      const container = document.getElementById("vocab-pills");
+      if (!container) return;
+      container.innerHTML = "";
+      vocabGroups.forEach(grp => {
+        const btn = document.createElement("button");
+        const isActive = grp.id === activeVocabGroup;
+        btn.className = isActive
+          ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-700 text-white shadow-sm shrink-0 transition"
+          : "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 shrink-0 transition";
+        btn.textContent = grp.label;
+        btn.onclick = () => {
+          activeVocabGroup = grp.id;
+          renderVocabPills();
+          renderVocabBank();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderVocabBank() {
+      document.getElementById("vocab-total-badge").textContent = vocabBank.length + " လုံး";
+      const searchEl = document.getElementById("vocab-search");
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : "";
+
+      const filtered = vocabBank.filter(v => {
+        const matchGrp = activeVocabGroup === "all" || v.g === activeVocabGroup;
+        const matchSearch = !query ||
+          v.t.toLowerCase().includes(query) ||
+          v.b.toLowerCase().includes(query) ||
+          v.p.toLowerCase().includes(query);
+        return matchGrp && matchSearch;
+      });
+
+      const grpObj = vocabGroups.find(g => g.id === activeVocabGroup);
+      document.getElementById("vocab-group-title").textContent = grpObj ? grpObj.label : "ဝေါဟာရစာရင်း";
+      document.getElementById("vocab-filtered-count").textContent = filtered.length + " လုံး";
+
+      const list = document.getElementById("vocab-list");
+      list.innerHTML = "";
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-sm border border-slate-200">ရှာဖွေသော ဝေါဟာရ မတွေ့ပါ</div>';
+        return;
+      }
+
+      filtered.forEach((v, idx) => {
+        const row = document.createElement("div");
+        row.className = "bg-white rounded-xl p-3.5 shadow-sm border border-slate-200/90 flex items-center justify-between gap-3";
+        const btnId = "v-btn-" + idx;
+        row.innerHTML = `
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="thai-font text-lg font-bold text-indigo-800">${v.t}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${v.gName}</span>
+            </div>
+            <div class="text-xs font-medium text-blue-600 mt-0.5">🗣️ ${v.p}</div>
+            <div class="text-sm font-bold text-slate-800 mt-1">${v.b}</div>
+          </div>
+          <button id="${btnId}" data-speak="${v.t}" onclick="speakFromAttr(this)"
+            class="w-10 h-10 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 border border-indigo-100">
+            <span>🔊</span>
+          </button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // TAB 3: ALPHABET (CONSONANTS & VOWELS)
+    // =========================================================================
+    function switchAlphaTab(sub) {
+      const cBtn = document.getElementById("subtab-consonants");
+      const vBtn = document.getElementById("subtab-vowels");
+      const cView = document.getElementById("alpha-consonants-view");
+      const vView = document.getElementById("alpha-vowels-view");
+
+      if (sub === "consonants") {
+        cBtn.className = "py-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition";
+        vBtn.className = "py-2 rounded-lg text-xs font-bold text-slate-600 transition";
+        cView.classList.remove("hidden");
+        vView.classList.add("hidden");
+      } else {
+        vBtn.className = "py-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition";
+        cBtn.className = "py-2 rounded-lg text-xs font-bold text-slate-600 transition";
+        vView.classList.remove("hidden");
+        cView.classList.add("hidden");
+      }
+    }
+
+    function filterConsonants(cls) {
+      activeConsonantClass = cls;
+      document.querySelectorAll(".ccls-pill").forEach(btn => {
+        if (btn.getAttribute("data-ccls") === cls) {
+          btn.className = "ccls-pill px-3 py-1 rounded-full text-[11px] font-bold bg-blue-700 text-white shrink-0";
+        } else {
+          btn.className = "ccls-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 shrink-0";
+        }
+      });
+      renderConsonants();
+    }
+
+    function renderConsonants() {
+      const cGrid = document.getElementById("consonants-grid");
+      cGrid.innerHTML = "";
+      const list = activeConsonantClass === "all"
+        ? consonants44
+        : consonants44.filter(c => c.cls === activeConsonantClass);
+
+      list.forEach((c, idx) => {
+        const card = document.createElement("button");
+        card.id = "c-card-" + idx;
+        card.setAttribute("data-speak", c.word);
+        card.onclick = function () { speakFromAttr(this); };
+        card.className = "bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 hover:border-blue-400 active:scale-[0.98] transition text-left flex flex-col justify-between";
+        card.innerHTML = `
+          <div class="flex items-start justify-between w-full">
+            <span class="thai-font text-3xl font-bold text-blue-700">${c.char}</span>
+            <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${c.clsLabel}</span>
+          </div>
+          <div class="mt-2">
+            <div class="thai-font text-sm font-bold text-slate-800">${c.word}</div>
+            <div class="text-xs font-semibold text-indigo-600 mt-0.5">${c.pron}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">အဓိပ္ပာယ်: ${c.meaning}</div>
+          </div>
+        `;
+        cGrid.appendChild(card);
+      });
+    }
+
+    function renderVowels() {
+      const vGrid = document.getElementById("vowels-grid");
+      vGrid.innerHTML = "";
+      thaiVowels.forEach((v, idx) => {
+        const card = document.createElement("button");
+        card.id = "v-card-" + idx;
+        card.setAttribute("data-speak", v.sample);
+        card.onclick = function () { speakFromAttr(this); };
+        card.className = "bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 hover:border-emerald-400 active:scale-[0.98] transition text-left flex flex-col justify-between";
+        card.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="thai-font text-2xl font-bold text-emerald-700">${v.symbol}</span>
+            <span class="thai-font text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">ဥပမာ: ${v.sample}</span>
+          </div>
+          <div class="mt-2">
+            <div class="text-xs font-bold text-slate-800">${v.name}</div>
+            <div class="text-[11px] font-semibold text-slate-500 mt-0.5">အသံထွက်: ${v.pron}</div>
+          </div>
+        `;
+        vGrid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // TAB 4: TRANSLATOR (MYANMAR <-> THAI)
+    // =========================================================================
+    function swapTranslationLang() {
+      const temp = transFrom;
+      transFrom = transTo;
+      transTo = temp;
+
+      const fromLabel = document.getElementById("trans-from-label");
+      const toLabel = document.getElementById("trans-to-label");
+      const input = document.getElementById("trans-input");
+
+      if (transFrom === "my") {
+        fromLabel.textContent = "🇲🇲 မြန်မာ (Myanmar)";
+        toLabel.textContent = "🇹🇭 ထိုင်း (Thai)";
+        input.placeholder = "ဥပမာ - ကျွန်တော် သွေးတိုးရောဂါ ရှိပါတယ် ဆရာဝန်နဲ့ ပြချင်ပါတယ်...";
+      } else {
+        fromLabel.textContent = "🇹🇭 ထိုင်း (Thai)";
+        toLabel.textContent = "🇲🇲 မြန်မာ (Myanmar)";
+        input.placeholder = "เช่น สวัสดีครับ ขอความช่วยเหลือหน่อย...";
+      }
+    }
+
+    function clearTranslator() {
+      document.getElementById("trans-input").value = "";
+      document.getElementById("trans-output").textContent = "ဘာသာပြန်ရလဒ် ဤနေရာတွင် ပေါ်လာပါမည်...";
+    }
+
+    function quickTranslate(sample) {
+      transFrom = "my";
+      transTo = "th";
+      document.getElementById("trans-from-label").textContent = "🇲🇲 မြန်မာ (Myanmar)";
+      document.getElementById("trans-to-label").textContent = "🇹🇭 ထိုင်း (Thai)";
+      document.getElementById("trans-input").value = sample;
+      performTranslation();
+    }
+
+    function findOfflineMatch(raw) {
+      const q = raw.toLowerCase();
+      const pMatch = phrasesData.find(p =>
+        (transFrom === "my" && p.burmese.toLowerCase().includes(q)) ||
+        (transFrom === "th" && p.thai.toLowerCase().includes(q))
+      );
+      if (pMatch) return transFrom === "my" ? pMatch.thai : pMatch.burmese;
+
+      const vMatch = vocabBank.find(v =>
+        (transFrom === "my" && v.b.toLowerCase().includes(q)) ||
+        (transFrom === "th" && v.t.toLowerCase().includes(q))
+      );
+      if (vMatch) return transFrom === "my" ? vMatch.t : vMatch.b;
+
+      return null;
+    }
+
+    async function performTranslation() {
+      const raw = document.getElementById("trans-input").value.trim();
+      if (!raw) {
+        showToast("ဘာသာပြန်လိုသော စာသား အရင်ရိုက်ထည့်ပါ");
+        return;
+      }
+
+      const outputEl = document.getElementById("trans-output");
+      const badgeEl = document.getElementById("trans-mode-badge");
+      const btn = document.getElementById("trans-submit-btn");
+
+      btn.disabled = true;
+      outputEl.textContent = "ဘာသာပြန်နေပါသည်...";
+
+      try {
+        const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=" + transFrom + "&tl=" + transTo + "&dt=t&q=" + encodeURIComponent(raw);
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data && Array.isArray(data[0])) {
+          const translated = data[0].map(part => part[0]).join("");
+          outputEl.textContent = translated;
+          badgeEl.textContent = "Online Translator";
+        } else {
+          throw new Error("Invalid response");
+        }
+      } catch (err) {
+        const offline = findOfflineMatch(raw);
+        if (offline) {
+          outputEl.textContent = offline;
+          badgeEl.textContent = "Offline Dictionary";
+        } else {
+          outputEl.textContent = "အင်တာနက် ချိတ်ဆက်မှု စစ်ဆေးပါ (သို့မဟုတ် အခြေခံစကားလုံးများသာ Offline ရှာဖွေနိုင်ပါသည်)";
+          badgeEl.textContent = "Offline Mode";
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function speakTranslatedText() {
+      const text = document.getElementById("trans-output").textContent.trim();
+      if (!text || text.includes("ပေါ်လာပါမည်")) return;
+      speakText(text, "trans-speak-btn");
+    }
+
+    function copyTranslatedText() {
+      const text = document.getElementById("trans-output").textContent.trim();
+      if (!text || text.includes("ပေါ်လာပါမည်")) return;
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      showToast("📋 စာသားကို ကူးယူပြီးပါပြီ");
+    }
+
+    // =========================================================================
+    // TAB 5: QUIZ
+    // =========================================================================
+    function getAllQuizPool() {
+      const pPool = phrasesData.map(p => ({ thai: p.thai, pron: p.mmPron, burmese: p.burmese, cat: p.catName }));
+      const vPool = vocabBank.map(v => ({ thai: v.t, pron: v.p, burmese: v.b, cat: v.gName }));
+      return pPool.concat(vPool);
+    }
+
+    function speakCurrentQuiz() {
+      if (currentQuizItem) {
+        speakText(currentQuizItem.thai, "q-speak-btn");
+      }
+    }
+
+    function nextQuizQuestion() {
+      quizLocked = false;
+      const feedback = document.getElementById("q-feedback");
+      feedback.textContent = "";
+      feedback.className = "min-h-[42px] rounded-xl flex items-center justify-center text-xs font-bold px-3 text-center";
+
+      const pool = getAllQuizPool();
+      currentQuizItem = pool[Math.floor(Math.random() * pool.length)];
+
+      document.getElementById("quiz-cat-hint").textContent = currentQuizItem.cat;
+      document.getElementById("q-thai").textContent = currentQuizItem.thai;
+      document.getElementById("q-pron").textContent = "🗣️ " + currentQuizItem.pron;
+
+      const options = [currentQuizItem];
+      while (options.length < 3) {
+        const rand = pool[Math.floor(Math.random() * pool.length)];
+        if (!options.some(o => o.burmese === rand.burmese)) {
+          options.push(rand);
+        }
+      }
+      options.sort(() => Math.random() - 0.5);
+
+      const container = document.getElementById("q-options");
+      container.innerHTML = "";
+      options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "w-full text-left px-4 py-3 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-400 font-semibold text-slate-800 text-xs transition flex items-center justify-between";
+        btn.innerHTML = `<span>${i + 1}. ${opt.burmese}</span><span class="q-mark"></span>`;
+        btn.onclick = () => checkQuizAnswer(btn, opt);
+        container.appendChild(btn);
+      });
+    }
+
+    function checkQuizAnswer(btn, opt) {
+      if (quizLocked) return;
+      quizLocked = true;
+
+      const feedback = document.getElementById("q-feedback");
+      const buttons = document.getElementById("q-options").querySelectorAll("button");
+
+      if (opt.burmese === currentQuizItem.burmese) {
+        quizScore += 10;
+        quizStreak += 1;
+        document.getElementById("quiz-score").textContent = "ရမှတ်: " + quizScore;
+        document.getElementById("quiz-streak").textContent = "🔥 " + quizStreak;
+
+        btn.className = "w-full text-left px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-bold text-emerald-800 text-xs flex items-center justify-between";
+        btn.querySelector(".q-mark").textContent = "✅";
+
+        feedback.textContent = "🎉 မှန်ကန်ပါတယ်!";
+        feedback.classList.add("bg-emerald-100", "text-emerald-800");
+        setTimeout(nextQuizQuestion, 950);
+      } else {
+        quizStreak = 0;
+        document.getElementById("quiz-streak").textContent = "🔥 0";
+
+        btn.className = "w-full text-left px-4 py-3 rounded-xl border-2 border-rose-500 bg-rose-50 font-bold text-rose-800 text-xs flex items-center justify-between";
+        btn.querySelector(".q-mark").textContent = "❌";
+
+        buttons.forEach(b => {
+          if (b.textContent.includes(currentQuizItem.burmese)) {
+            b.className = "w-full text-left px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50/70 font-bold text-emerald-800 text-xs flex items-center justify-between";
+            b.querySelector(".q-mark").textContent = "✅";
+          }
+        });
+
+        feedback.textContent = 'အဖြေမှန်: "' + currentQuizItem.burmese + '"';
+        feedback.classList.add("bg-rose-100", "text-rose-800");
+        setTimeout(nextQuizQuestion, 1600);
+      }
+    }
+
+    // Initialize All Views Immediately
+    renderCategoryPills();
+    renderPhrases();
+    renderVocabPills();
+    renderVocabBank();
+    renderConsonants();
+    renderVowels();
+  </script>
+</body>
+</html>
